@@ -98,6 +98,11 @@ the way working agent methodology actually gets used:
   before/after numbers with the guardrail. Empirical-research must end in
   exactly one verdict — adopt, adapt, reject, or ask — with recorded
   evidence. A summary with no verdict has failed the skill.
+- **Citations that can't be faked.** Every principle and goal carries a
+  stable ID (`P1`, `G2`). Research verdicts cite the IDs they answer to,
+  and the checker rejects citations to IDs that don't exist — naming a
+  principle after the decision is not evidence the reasoning happened.
+
 - **A hard-check layer.** [`tools/elemental.py`](tools/elemental.py) is one
   standard-library-only Python file that enforces the structural rules
   prose can't:
