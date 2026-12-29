@@ -138,3 +138,5 @@ server access to contents, and profiling shows thumbnails are only 2.2s of
 the 8s problem anyway. Note: docs/research/2026-01-20-....md". A research
 summary with no verdict, or a verdict with no recorded evidence, has failed
 this skill — go back and finish it.
+
+- **Cite by ID.** Every verdict cites the principle/goal IDs it answers to (P<n>/G<n>) that existed before the task started. `elemental.py check` errors on unknown IDs — naming a principle afterwards is not evidence the reasoning happened.
