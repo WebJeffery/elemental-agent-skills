@@ -85,6 +85,43 @@ worked example: principles, goals, and a research note that rejects a
 plausible-sounding feature on principle grounds *and* shows the measurement
 that redirected the work to the real bottleneck.
 
+## Why this isn't just three Markdown files
+
+Advice in prose gets skipped under context pressure. So each skill is built
+the way working agent methodology actually gets used:
+
+- **A checklist** the agent copies into its task list, so steps are tracked,
+  not remembered.
+- **A required output format.** Design-principles tasks must end by naming
+  the principle that changed a decision. Project-goals tasks must report
+  before/after numbers with the guardrail. Empirical-research must end in
+  exactly one verdict — adopt, adapt, reject, or ask — with recorded
+  evidence. A summary with no verdict has failed the skill.
+- **A hard-check layer.** [`tools/elemental.py`](tools/elemental.py) is one
+  standard-library-only Python file that enforces the structural rules
+  prose can't:
+
+```bash
+python3 tools/elemental.py init ~/my-project        # scaffold PRINCIPLES.md + GOALS.md
+python3 tools/elemental.py check ~/my-project       # missing guardrail? placeholder? stale baseline?
+python3 tools/elemental.py research new "Add X"     # note prefilled from your principles + goals
+python3 tools/elemental.py audit .                  # one-screen loop health
+```
+
+`check` exits non-zero on errors, so it drops into CI or a pre-commit hook:
+a goal without a guardrail turns the build red. The CLI is optional — the
+skills work without it — but rules that *can* be checked by a script should
+be.
+
+## Dogfood
+
+This repo runs on its own three skills. [`PRINCIPLES.md`](PRINCIPLES.md) and
+[`GOALS.md`](GOALS.md) at the root are ours, and
+[`docs/research/`](docs/research/) holds our verdicts — including the one
+that decided whether these skills should include code at all. Run
+`python3 tools/elemental.py check .` and `python3 scripts/test_elemental.py`
+to verify.
+
 ## Design choices
 
 - **Plain Markdown, no dependencies.** Skills are `SKILL.md` files with
@@ -104,8 +141,11 @@ in a new project — durable principles for decisions, goals for measuring
 success, empirical research for checking new asks against both — and
 predicted that in 2027 these three elemental skills may be all an agent
 needs to work autonomously. This repo is an original, open implementation of
-that idea: the skills, the templates, and a worked example. Not affiliated
-with poteto.
+that idea: the skills, the templates, and a worked example. The
+checklist + required-output + hard-check structure follows the lesson of
+her [pstack](https://github.com/cursor/plugins/tree/main/pstack):
+methodology works when it produces checkable outputs, not when it is advice
+the agent may recall. Not affiliated with poteto.
 
 ## License
 
