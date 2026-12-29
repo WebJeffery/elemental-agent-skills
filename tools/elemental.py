@@ -17,6 +17,7 @@ import datetime
 import pathlib
 import re
 import sys
+import unicodedata
 
 VERDICTS = {"adopt", "adapt", "reject", "ask"}
 GOAL_FIELDS = ["Metric", "Baseline", "Target", "Guardrail", "Method"]
@@ -24,7 +25,10 @@ PRINCIPLE_FIELDS = ["Rule", "Because", "Example"]
 VAGUE = ["delightful", "world-class", "best-in-class", "high quality",
          "user-friendly", "robust and scalable", "seamless"]
 PLACEHOLDER = re.compile(r"<[A-Za-z][^>\n]{2,}>")
-DATE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+FIELD = re.compile(
+    r"^[ \t]*(?:(?:[-*+]|\d+[.)])[ \t]+)?\*\*([^*:\n]+):\*\*(.*)$", re.MULTILINE
+)
 ID_HEAD = re.compile(r"^([PG]\d+)\b")
 CITATION = re.compile(r"\b[PG]\d+\b")
 
@@ -47,10 +51,8 @@ def sections(text, level):
 
 
 def field_value(body, field):
-    m = re.search(rf"\*\*{field}:\*\*\s*(.+)", body)
-    if not m:
-        m = re.search(rf"^[-*]\s*\*\*{field}:\*\*\s*(.+)", body, re.MULTILINE)
-    return m.group(1).strip() if m else None
+    # A blank value must not borrow the next line's field.
+    return next((value.strip() for key, value in FIELD.findall(body) if key == field), None)
 
 
 def check_principles(path, errors, warnings):
@@ -76,7 +78,9 @@ def check_principles(path, errors, warnings):
             if not field_value(body, f):
                 errors.append(f"{path.name} [{head}]: missing **{f}:**")
         rule = field_value(body, "Rule") or ""
-        if rule and "when" not in rule.lower():
+        # Limit the English wording hint to Latin script, including accented letters.
+        latin = all("LATIN" in unicodedata.name(c, "") for c in rule if c.isalpha())
+        if rule and latin and "when" not in rule.lower():
             warnings.append(f"{path.name} [{head}]: rule has no 'when' — "
                             "a principle should name the tradeoff it resolves")
         for word in VAGUE:
@@ -117,9 +121,15 @@ def check_goals(path, errors, warnings, today):
         if baseline and not m:
             warnings.append(f"{path.name} [{head}]: baseline has no measurement date")
         elif m:
-            measured = datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+            try:
+                measured = datetime.date.fromisoformat(m.group())
+            except ValueError:
+                errors.append(f"{path.name} [{head}]: invalid baseline date {m.group()}")
+                continue
             age = (today - measured).days
-            if age > 90:
+            if age < 0:
+                warnings.append(f"{path.name} [{head}]: baseline date {measured} is in the future")
+            elif age > 90:
                 warnings.append(f"{path.name} [{head}]: baseline is {age} days old — re-measure")
     if PLACEHOLDER.search(text) or "TODO" in text:
         errors.append(f"{path.name}: contains placeholder/TODO text — not filled in yet")
@@ -139,16 +149,24 @@ def check_research(root, errors, warnings, known_ids):
     verdicts = {}
     for note in notes:
         text = note.read_text(encoding="utf-8")
-        m = re.search(r"\*\*Verdict:\*\*\s*([A-Za-z| ]+)", text)
-        if not m:
-            errors.append(f"docs/research/{note.name}: missing **Verdict:** line")
-            continue
-        v = m.group(1).strip().lower()
-        if v not in VERDICTS:
-            errors.append(f"docs/research/{note.name}: verdict '{v}' not one of "
+        path = f"docs/research/{note.name}"
+        values = [v.strip().lower() for key, v in FIELD.findall(text) if key == "Verdict"]
+        if len(values) != 1:
+            errors.append(f"{path}: expected exactly one **Verdict:** line, found {len(values)}")
+        elif values[0] not in VERDICTS:
+            errors.append(f"{path}: verdict '{values[0]}' not one of "
                           f"{sorted(VERDICTS)} (undecided template?)")
         else:
-            verdicts[v] = verdicts.get(v, 0) + 1
+            verdicts[values[0]] = verdicts.get(values[0], 0) + 1
+            # A short rationale is fine. A title and metadata alone aren't one.
+            for line in text.splitlines():
+                if not line.strip() or line.lstrip().startswith("#"):
+                    continue
+                field = FIELD.match(line)
+                if not field or field.group(1) not in ("Date", "Verdict", "Ask from"):
+                    break
+            else:
+                warnings.append(f"{path}: no supporting text for the verdict")
         # Citations: a note must cite principle/goal IDs that already exist.
         # Unchecked prefill boxes don't count; checked ones do.
         cited = set()
@@ -251,7 +269,7 @@ def cmd_init(args):
     created = []
     for name, tpl in (("PRINCIPLES.md", PRINCIPLES_TEMPLATE),
                       ("GOALS.md", GOALS_TEMPLATE)):
-        dest = root / name
+        dest = find_file(root, name) or root / name
         if dest.exists():
             print(f"skip    {name} (already exists, not overwriting)")
         else:
@@ -270,7 +288,7 @@ def cmd_init(args):
 
 
 def slugify(title):
-    slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    slug = re.sub(r"[\W_]+", "-", title.lower()).strip("-")
     return slug[:60] or "research"
 
 
