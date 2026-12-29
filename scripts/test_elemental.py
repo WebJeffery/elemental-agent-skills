@@ -68,6 +68,17 @@ with tempfile.TemporaryDirectory() as tmp:
     r = run("check", str(tmp))
     expect("undecided verdict flagged", "verdict" in r.stdout.lower(), r.stdout)
 
+    # 7. Citing a principle/goal ID that doesn't exist is an error
+    #    (the mickyarun test: invented after the fact doesn't pass).
+    if notes:
+        text = notes[0].read_text().replace(
+            "**Verdict:** TODO adopt | adapt | reject | ask",
+            "**Verdict:** reject\n- Cited: P99")
+        notes[0].write_text(text)
+        r = run("check", str(tmp))
+        expect("unknown citation ID is an error",
+               r.returncode == 1 and "P99" in r.stdout, r.stdout)
+
 print()
 if failures:
     print(f"{len(failures)} failure(s): {failures}")
