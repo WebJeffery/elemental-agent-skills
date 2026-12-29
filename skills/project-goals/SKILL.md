@@ -85,3 +85,19 @@ Use `templates/GOALS.md` as the starting shape.
 - **Goals as documentation theater:** written once at kickoff, never read
   again. If `empirical-research` verdicts don't cite goals, the goals file
   is dead — fix the loop, not the file.
+
+## Checklist (copy into your task list)
+
+- [ ] Loaded GOALS.md (or confirmed it doesn't exist yet)
+- [ ] Stated which goal(s) this work serves, or labeled it honestly as serving none
+- [ ] Baseline measured (not imagined) before setting or judging a target
+- [ ] Guardrail named alongside every target metric
+- [ ] Measurement method is an exact command/query/dashboard
+- [ ] Ran `elemental.py check` if available; no missing fields, no stale baselines
+
+## Required output
+
+Report results as before/after numbers from the named method, guardrail
+included: "restore p95 8.1s → 3.4s (guardrail: success rate 99.2% → 99.3%)".
+"Should be faster" or a target metric with no guardrail reading is not a
+result and must not be presented as one.
