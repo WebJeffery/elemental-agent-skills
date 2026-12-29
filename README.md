@@ -2,10 +2,6 @@
 
 **Three skills. One closed loop. That's the whole operating system.**
 
-> New here? The `PRINCIPLES.md` and `GOALS.md` at the repo root are this
-> project running on its own skills — our decision rules and our success
-> metrics, maintained by the three skills below. The skills themselves live
-> in [`skills/`](skills/).
 
 Most agent setups accumulate dozens of skills: one per framework, one per
 workflow, one per tool. This repo takes the opposite bet — that a project
@@ -118,14 +114,14 @@ a goal without a guardrail turns the build red. The CLI is optional — the
 skills work without it — but rules that *can* be checked by a script should
 be.
 
-## Dogfood
+## Worked example
 
-This repo runs on its own three skills. [`PRINCIPLES.md`](PRINCIPLES.md) and
-[`GOALS.md`](GOALS.md) at the root are ours, and
-[`docs/research/`](docs/research/) holds our verdicts — including the one
-that decided whether these skills should include code at all. Run
-`python3 tools/elemental.py check .` and `python3 scripts/test_elemental.py`
-to verify.
+[`examples/photo-backup-app/`](examples/photo-backup-app/) shows the full
+loop on a fictional project: its `PRINCIPLES.md`, its `GOALS.md`, and a
+research note that rejects a plausible feature on principle grounds *and*
+shows the measurement that redirected the work to the real bottleneck.
+Run `python3 tools/elemental.py check examples/photo-backup-app` and
+`python3 scripts/test_elemental.py` to verify.
 
 ## Design choices
 
