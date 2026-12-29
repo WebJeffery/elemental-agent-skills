@@ -120,3 +120,21 @@ with the evidence attached. Do not edit those files unilaterally.
   throwaway; if it wins, rebuild it properly under the principles.
 - **No baseline, big claims:** "40% faster" than what, measured how?
 - **Verdict without a note:** see step 7. Unrecorded research is a rumor.
+
+## Checklist (copy into your task list)
+
+- [ ] Ask restated as a falsifiable claim (metric, amount, guardrail, principles)
+- [ ] Principles desk-check done; violations named
+- [ ] Goals desk-check done; baseline known or measuring it is step one
+- [ ] Cheapest falsifying check chosen; adopt/reject thresholds set in advance
+- [ ] Evidence recorded with reproducible method; guardrails reported
+- [ ] Exactly one verdict: adopt / adapt / reject / ask
+- [ ] Research note written to docs/research/ (or `elemental.py research new`)
+
+## Required output
+
+The verdict comes first, then the evidence: "**Reject.** Principle 2 forbids
+server access to contents, and profiling shows thumbnails are only 2.2s of
+the 8s problem anyway. Note: docs/research/2026-01-20-....md". A research
+summary with no verdict, or a verdict with no recorded evidence, has failed
+this skill — go back and finish it.
