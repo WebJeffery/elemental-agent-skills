@@ -5,7 +5,7 @@ a baseline, a target, and a guardrail. Ordering = priority when goals conflict.
 
 ## Project goals
 
-### 1. <Outcome the project exists for>
+### G1 — <Outcome the project exists for>
 
 - **Metric:** <what is measured, in what unit>
 - **Baseline:** <current value, measured YYYY-MM-DD>
@@ -13,7 +13,7 @@ a baseline, a target, and a guardrail. Ordering = priority when goals conflict.
 - **Guardrail:** <metric that must not get worse, and its limit>
 - **Method:** <exact command / query / dashboard that produces the number>
 
-### 2. <Outcome>
+### G2 — <Outcome>
 
 - **Metric:** ...
 - **Baseline:** ...
@@ -25,7 +25,7 @@ a baseline, a target, and a guardrail. Ordering = priority when goals conflict.
 
 ## Subsystem goals
 
-### <Subsystem name> → serves project goal #<n>
+### <Subsystem name> → serves G<n>
 
 - **Metric:** ...
 - **Baseline:** ...
