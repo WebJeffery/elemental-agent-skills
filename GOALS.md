@@ -7,6 +7,7 @@
 - **Metric:** GitHub stars (weak proxy) and, better, repos found containing
   a PRINCIPLES.md/GOALS.md pair that credits this project
 - **Baseline:** 0 stars, 0 known adopters (measured 2026-12-28, launch day)
+- **Progress:** 48 stars, 8 forks within 14 hours of launch (2026-12-29)
 - **Target:** 100 stars and 5 known adopters within 90 days of launch
 - **Guardrail:** Zero issues reporting the skills made an agent worse
   (unresolved > 14 days counts as a breach)
