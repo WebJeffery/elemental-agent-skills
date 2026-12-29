@@ -90,3 +90,19 @@ Principles are durable, not frozen.
   constitution. Generalize or drop.
 - **Silent drift:** code that violates a principle without anyone updating
   either. Either the code is wrong or the principle is; resolve it openly.
+
+## Checklist (copy into your task list)
+
+- [ ] Loaded PRINCIPLES.md (or confirmed it doesn't exist yet)
+- [ ] Named the 1–3 principles that bear on this decision
+- [ ] Stated the specific choice each one pushes toward
+- [ ] Flagged any principle conflict or gap instead of papering over it
+- [ ] If principles were created/changed: human sign-off obtained
+- [ ] Ran `elemental.py check` if available; structure passes
+
+## Required output
+
+End any task that used this skill by naming, in your reply, each principle
+that shaped a decision and the choice it changed — only principles you
+actually read this session. If none applied, say so; that is a gap worth
+recording. A reply that cites principles as decoration has failed this skill.
