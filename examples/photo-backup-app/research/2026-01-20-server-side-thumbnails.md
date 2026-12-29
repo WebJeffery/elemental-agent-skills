@@ -19,8 +19,9 @@ violation, so no experiment is needed to reject the ask as stated.
 
 - Target metric: gallery first-paint on a fresh install (not currently a
   tracked goal — itself a finding; proposed as a subsystem goal under
-  project goal #2).
-- Guardrails at risk: none directly; the blocker is principle-level.
+  G2).
+- Guardrails at risk: none directly; the blocker is principle-level (P2).
+- Cited: P2, P3, G2.
 
 ## Cheapest falsifying check
 
