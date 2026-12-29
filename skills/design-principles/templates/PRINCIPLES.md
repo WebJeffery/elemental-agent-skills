@@ -4,13 +4,13 @@ The durable decision rules for this project, in priority order. When two
 principles conflict, the earlier one wins. Agents: load this file before
 proposing options on any tradeoff. Humans approve changes to this file.
 
-## 1. <Principle name>
+## P1 — <Principle name>
 
 **Rule:** When <X> conflicts with <Y>, we choose <X>.
 **Because:** <the reason this tradeoff resolves this way>
 **Example:** <a concrete decision this principle decided, or would decide>
 
-## 2. <Principle name>
+## P2 — <Principle name>
 
 **Rule:** ...
 **Because:** ...
