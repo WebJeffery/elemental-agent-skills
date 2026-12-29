@@ -2,6 +2,11 @@
 
 **Three skills. One closed loop. That's the whole operating system.**
 
+> New here? The `PRINCIPLES.md` and `GOALS.md` at the repo root are this
+> project running on its own skills — our decision rules and our success
+> metrics, maintained by the three skills below. The skills themselves live
+> in [`skills/`](skills/).
+
 Most agent setups accumulate dozens of skills: one per framework, one per
 workflow, one per tool. This repo takes the opposite bet — that a project
 needs exactly three *elemental* skills, and everything else is detail the
