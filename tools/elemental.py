@@ -25,6 +25,8 @@ VAGUE = ["delightful", "world-class", "best-in-class", "high quality",
          "user-friendly", "robust and scalable", "seamless"]
 PLACEHOLDER = re.compile(r"<[A-Za-z][^>\n]{2,}>")
 DATE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
+ID_HEAD = re.compile(r"^([PG]\d+)\b")
+CITATION = re.compile(r"\b[PG]\d+\b")
 
 
 def find_file(root, name):
@@ -56,11 +58,20 @@ def check_principles(path, errors, warnings):
     secs = [(h, b) for h, b in sections(text, 2)
             if h.lower() not in ("changelog",)]
     if not secs:
-        errors.append(f"{path.name}: no principles found (expected '## N. Name' sections)")
-        return 0
+        errors.append(f"{path.name}: no principles found (expected '## P1 — Name' sections)")
+        return 0, set()
     if not 5 <= len(secs) <= 9:
         warnings.append(f"{path.name}: {len(secs)} principles; 5-9 is the usable range")
+    ids = set()
     for head, body in secs:
+        m = ID_HEAD.match(head)
+        if not m:
+            warnings.append(f"{path.name} [{head}]: no stable ID — "
+                            "head it '## P<n> — Name' so decisions can cite it")
+        elif m.group(1) in ids:
+            errors.append(f"{path.name}: duplicate principle ID {m.group(1)}")
+        else:
+            ids.add(m.group(1))
         for f in PRINCIPLE_FIELDS:
             if not field_value(body, f):
                 errors.append(f"{path.name} [{head}]: missing **{f}:**")
@@ -74,7 +85,7 @@ def check_principles(path, errors, warnings):
                                 "does this rule anything out?")
     if PLACEHOLDER.search(text) or "TODO" in text:
         errors.append(f"{path.name}: contains placeholder/TODO text — not filled in yet")
-    return len(secs)
+    return len(secs), ids
 
 
 def check_goals(path, errors, warnings, today):
@@ -84,11 +95,20 @@ def check_goals(path, errors, warnings, today):
         if head.lower().startswith("met goals"):
             continue
         for ghead, gbody in sections(body, 3):
-            goals.append((ghead, gbody))
+            goals.append((ghead, gbody, head.lower().startswith("project")))
     if not goals:
-        errors.append(f"{path.name}: no goals found (expected '### N. Name' under a goals heading)")
-        return 0
-    for head, body in goals:
+        errors.append(f"{path.name}: no goals found (expected '### G1 — Name' under a goals heading)")
+        return 0, set()
+    ids = set()
+    for head, body, is_project in goals:
+        m = ID_HEAD.match(head)
+        if is_project and not m:
+            warnings.append(f"{path.name} [{head}]: no stable ID — "
+                            "head it '### G<n> — Name' so decisions can cite it")
+        elif m:
+            if m.group(1) in ids:
+                errors.append(f"{path.name}: duplicate goal ID {m.group(1)}")
+            ids.add(m.group(1))
         for f in GOAL_FIELDS:
             if not field_value(body, f):
                 errors.append(f"{path.name} [{head}]: missing **{f}:**")
@@ -103,15 +123,18 @@ def check_goals(path, errors, warnings, today):
                 warnings.append(f"{path.name} [{head}]: baseline is {age} days old — re-measure")
     if PLACEHOLDER.search(text) or "TODO" in text:
         errors.append(f"{path.name}: contains placeholder/TODO text — not filled in yet")
-    return len(goals)
+    return len(goals), ids
 
 
 def research_notes(root):
-    d = root / "docs" / "research"
-    return sorted(d.glob("*.md")) if d.is_dir() else []
+    notes = []
+    for d in (root / "docs" / "research", root / "research"):
+        if d.is_dir():
+            notes += sorted(d.glob("*.md"))
+    return notes
 
 
-def check_research(root, errors, warnings):
+def check_research(root, errors, warnings, known_ids):
     notes = research_notes(root)
     verdicts = {}
     for note in notes:
@@ -126,6 +149,21 @@ def check_research(root, errors, warnings):
                           f"{sorted(VERDICTS)} (undecided template?)")
         else:
             verdicts[v] = verdicts.get(v, 0) + 1
+        # Citations: a note must cite principle/goal IDs that already exist.
+        # Unchecked prefill boxes don't count; checked ones do.
+        cited = set()
+        for line in text.splitlines():
+            if line.strip().startswith("- [ ]"):
+                continue
+            cited.update(CITATION.findall(line))
+        unknown = sorted(cited - known_ids)
+        if unknown:
+            errors.append(f"docs/research/{note.name}: cites unknown ID(s) "
+                          f"{', '.join(unknown)} — not in PRINCIPLES.md/GOALS.md "
+                          "(invented after the fact?)")
+        if known_ids and not (cited & known_ids):
+            warnings.append(f"docs/research/{note.name}: cites no principle/goal "
+                            "ID — which P<n>/G<n> does this verdict answer to?")
     return notes, verdicts
 
 
@@ -137,18 +175,18 @@ def cmd_check(args):
     p = find_file(root, "PRINCIPLES.md")
     if p is None:
         errors.append("PRINCIPLES.md not found (root or docs/) — run the design-principles skill")
-        n_principles = 0
+        n_principles, p_ids = 0, set()
     else:
-        n_principles = check_principles(p, errors, warnings)
+        n_principles, p_ids = check_principles(p, errors, warnings)
 
     g = find_file(root, "GOALS.md")
     if g is None:
         errors.append("GOALS.md not found (root or docs/) — run the project-goals skill")
-        n_goals = 0
+        n_goals, g_ids = 0, set()
     else:
-        n_goals = check_goals(g, errors, warnings, today)
+        n_goals, g_ids = check_goals(g, errors, warnings, today)
 
-    notes, verdicts = check_research(root, errors, warnings)
+    notes, verdicts = check_research(root, errors, warnings, p_ids | g_ids)
     if not notes:
         warnings.append("docs/research/ has no notes — empirical-research verdicts "
                         "should be written down, not left in chat")
@@ -172,7 +210,7 @@ The durable decision rules for this project, in priority order. When two
 principles conflict, the earlier one wins. Agents: load this file before
 proposing options on any tradeoff. Humans approve changes to this file.
 
-## 1. TODO name the first principle
+## P1 — TODO name the first principle
 
 **Rule:** When TODO conflicts with TODO, we choose TODO.
 **Because:** TODO the reason this tradeoff resolves this way.
@@ -190,7 +228,7 @@ a baseline, a target, and a guardrail. Ordering = priority when goals conflict.
 
 ## Project goals
 
-### 1. TODO the outcome this project exists for
+### G1 — TODO the outcome this project exists for
 
 - **Metric:** TODO what is measured, in what unit
 - **Baseline:** TODO current value (measured {today})
