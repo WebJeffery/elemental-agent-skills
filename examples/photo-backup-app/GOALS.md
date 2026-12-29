@@ -2,7 +2,7 @@
 
 ## Project goals
 
-### 1. A backed-up photo can always be restored
+### G1 — A backed-up photo can always be restored
 
 - **Metric:** Restore success rate in weekly automated restore drills
 - **Baseline:** 99.2% (measured 2026-01-10, 1,000 sampled photos)
@@ -11,7 +11,7 @@
 - **Method:** `make restore-drill` against the staging bucket; results in
   `docs/metrics/restore-drills.md`
 
-### 2. Backup feels invisible
+### G2 — Backup feels invisible
 
 - **Metric:** % of new photos with two verified copies within 24h of capture
 - **Baseline:** 71% (2026-01-10, beta cohort)
@@ -21,7 +21,7 @@
 
 ## Subsystem goals
 
-### Sync engine → serves project goal #2
+### Sync engine → serves G2
 
 - **Metric:** Upload throughput on a 10 Mbps uplink, 5 MB median photo
 - **Baseline:** 38 photos/hour (2026-01-10)
@@ -30,7 +30,7 @@
   activity log within 1 minute
 - **Method:** `make bench-sync` on the fixture library
 
-### On-device search → serves project goal #2
+### On-device search → serves G2
 
 - **Metric:** Search latency p95 over a 20k-photo library
 - **Baseline:** 1.4s (2026-01-10, Pixel 8)
