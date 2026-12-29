@@ -101,3 +101,5 @@ Report results as before/after numbers from the named method, guardrail
 included: "restore p95 8.1s → 3.4s (guardrail: success rate 99.2% → 99.3%)".
 "Should be faster" or a target metric with no guardrail reading is not a
 result and must not be presented as one.
+
+- **Stable IDs.** Head every project goal `### G<n> — Name`. IDs never change or get reused; research notes cite goals by ID, and `elemental.py check` rejects citations to IDs that don't exist.
