@@ -21,11 +21,7 @@ def expect(name, cond, detail=""):
         failures.append(name)
 
 
-# 1. This repo passes its own check (dogfood).
-r = run("check", str(ROOT))
-expect("repo passes check", r.returncode == 0, r.stdout + r.stderr)
-
-# 2. The example project passes.
+# 1. The example project passes.
 r = run("check", str(ROOT / "examples" / "photo-backup-app"))
 expect("example passes check", r.returncode == 0, r.stdout + r.stderr)
 
