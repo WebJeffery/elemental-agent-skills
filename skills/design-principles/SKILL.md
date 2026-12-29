@@ -106,3 +106,5 @@ End any task that used this skill by naming, in your reply, each principle
 that shaped a decision and the choice it changed — only principles you
 actually read this session. If none applied, say so; that is a gap worth
 recording. A reply that cites principles as decoration has failed this skill.
+
+- **Stable IDs.** Head every principle `## P<n> — Name`. IDs never change or get reused; decisions and research notes cite principles by ID, and `elemental.py check` rejects citations to IDs that don't exist. A principle invented after the decision can't pass.
