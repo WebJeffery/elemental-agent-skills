@@ -54,16 +54,16 @@ git clone https://github.com/frankchu91/elemental-agent-skills.git
 cd elemental-agent-skills
 
 # Claude Code
-./scripts/install.sh claude        # → ~/.claude/skills/
+bash scripts/install.sh claude        # → ~/.claude/skills/
 
 # Codex
-./scripts/install.sh codex         # → ~/.codex/skills/
+bash scripts/install.sh codex         # → ~/.codex/skills/
 
 # Generic agentskills.io layout
-./scripts/install.sh agents        # → ~/.agents/skills/
+bash scripts/install.sh agents        # → ~/.agents/skills/
 
 # Or into a single project
-./scripts/install.sh claude --project /path/to/your/project
+bash scripts/install.sh claude --project /path/to/your/project
 ```
 
 Or just point your agent at this repo and say:
