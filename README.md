@@ -162,7 +162,15 @@ that idea: the skills, the templates, and a worked example. The
 checklist + required-output + hard-check structure follows the lesson of
 her [pstack](https://github.com/cursor/plugins/tree/main/pstack):
 methodology works when it produces checkable outputs, not when it is advice
-the agent may recall. Not affiliated with poteto.
+the agent may recall.
+
+To be explicit about the relationship: pstack is poteto's full stack
+(dozens of skills and playbooks); this repo is not a fork, port, or
+replacement of it, and contains none of its code. It implements only the
+three elemental skills from her post, as a minimal core you can drop into
+Claude Code or Codex. If you want the full methodology, use pstack; if you
+want the smallest loop that still checks itself, start here. Not affiliated
+with poteto.
 
 ## License
 
